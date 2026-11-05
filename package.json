@@ -1,0 +1,9 @@
+{
+  "name": "rockguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RockGuard static website",
+  "scripts": {
+    "dist": "node scripts/make-dist.js"
+  }
+}
