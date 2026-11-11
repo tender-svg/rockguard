@@ -242,7 +242,7 @@
   function resources() {
     Promise.all([get('resources?all=true'), loadProducts()]).then(function (res) {
       var rows = res[0].filter(live).sort(function (a, b) { return String(a.published_date || '').localeCompare(String(b.published_date || '')); });   // oldest first = the order of the design
-      if (!rows.length) return;
+      // no `if (!rows.length) return`: when every resource is hidden the shipped placeholder cards must go too (the list then shows "No ... available yet")
       var list = rows.map(function (r) { var m = PROD_RE.exec(r.description || ''), t = r.document_type || '', own = t === 'Blog Post' ? 'blog-' + slugify(r.title) + '.html' : t === 'Webinar' ? 'webinar-' + slugify(r.title) + '.html' : ''; return { title: r.title || '', type: t, product: m ? m[1] : 'all', file: own || r.file_url || '', own: !!own, ext: own ? (t === 'Blog Post' ? 'READ' : 'WATCH') : extOf(r.file_url || '') }; });
       var blocks = $$('[data-vgroup="res"]'); if (!blocks.length) return;
       var host = dropVariants('res'); var block0 = blocks[0];
@@ -281,7 +281,7 @@
   }
   function highlights() {
     get('stories').then(function (rows) {
-      var list = rows.filter(live).map(storyOf); if (!list.length) return;
+      var list = rows.filter(live).map(storyOf);   // empty is fine: every project hidden = no shipped placeholder cards
       var host = dropVariants('pm'); if (!host) return;
       var view = 'grid', qs = '';
       function cards() {
