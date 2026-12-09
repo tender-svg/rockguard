@@ -234,14 +234,15 @@
   }
 
   /* ================================================================= RESOURCES page */
-  var RES_TABS = ['Downloads', 'Technical Datasheets', 'Webinars', 'Videos', 'Blog Posts', 'Technical Notes'];
+  var HIDE = window.RG_HIDE || {};   // sections switched off on the website (set in js/site.js)
+  var RES_TABS = ['Downloads', 'Technical Datasheets', 'Webinars', 'Videos', 'Blog Posts', 'Technical Notes'].filter(function (t) { return !(HIDE.blog && t === 'Blog Posts'); });
   var DL_TYPES = ['Sizing Chart', 'Installation', 'Brochure', 'Specification', 'Safety'];
   var F_TYPE = { 'Technical Datasheets': ['Data Sheet'], 'Webinars': ['Webinar'], 'Videos': ['Video'], 'Blog Posts': ['Blog Post'], 'Technical Notes': ['Technical Note'] };
   var PROD_RE = /^\[product:([a-z0-9\-]+)\]\s*/;
   var extOf = function (u) { return /\.docx(\?|$)/i.test(u) ? 'DOCX' : /\.pdf(\?|$)/i.test(u) ? 'PDF' : /youtu/i.test(u) ? 'VIDEO' : u ? 'WEB' : ''; };
   function resources() {
     Promise.all([get('resources?all=true'), loadProducts()]).then(function (res) {
-      var rows = res[0].filter(live).sort(function (a, b) { return String(a.published_date || '').localeCompare(String(b.published_date || '')); });   // oldest first = the order of the design
+      var rows = res[0].filter(live).filter(function (r) { return !(HIDE.blog && r.document_type === 'Blog Post'); }).sort(function (a, b) { return String(a.published_date || '').localeCompare(String(b.published_date || '')); });   // oldest first = the order of the design
       // no `if (!rows.length) return`: when every resource is hidden the shipped placeholder cards must go too (the list then shows "No ... available yet")
       var list = rows.map(function (r) { var m = PROD_RE.exec(r.description || ''), t = r.document_type || '', own = t === 'Blog Post' ? 'blog-' + slugify(r.title) + '.html' : t === 'Webinar' ? 'webinar-' + slugify(r.title) + '.html' : ''; return { title: r.title || '', type: t, product: m ? m[1] : 'all', file: own || r.file_url || '', own: !!own, ext: own ? (t === 'Blog Post' ? 'READ' : 'WATCH') : extOf(r.file_url || '') }; });
       var blocks = $$('[data-vgroup="res"]'); if (!blocks.length) return;

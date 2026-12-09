@@ -10,6 +10,18 @@
   'use strict';
   var body = document.body;
   var state = {};
+
+  /* ---- sections switched OFF on the public website (the pages, the menu / footer links and the Resources tab are hidden; the data stays in the CMS).
+   *      Set a flag to false to show the section again. js/rg-content.js reads the same flags. */
+  var RG_HIDE = window.RG_HIDE = { highlights: true, blog: true };
+  (function () {
+    var sel = [];
+    if (RG_HIDE.highlights) sel.push('a[href^="project-highlight"]', '[data-href^="project-highlight"]', 'li:has(> a[href^="project-highlight"])', 'li:has(> [data-href^="project-highlight"])');
+    if (RG_HIDE.blog) sel.push('a[href^="blog-"]', '[data-href^="blog-"]', 'li:has(> a[href^="blog-"])', 'li:has(> [data-href^="blog-"])');
+    if (sel.length) { var st = document.createElement('style'); st.textContent = sel.join(',') + '{display:none !important}'; document.head.appendChild(st); }
+    var path = location.pathname.split('/').pop() || '';
+    if ((RG_HIDE.highlights && /^project-highlights?(-[^.]*)?\.html$/i.test(path)) || (RG_HIDE.blog && /^blog-[^.]*\.html$/i.test(path))) location.replace('index.html');   // a direct link / bookmark goes to the home page
+  })();
   try { state = JSON.parse(body.getAttribute('data-state') || '{}'); } catch (e) { state = {}; }
   var all = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
 
